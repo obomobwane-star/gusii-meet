@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { User } from 'firebase/auth';
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { Check } from 'lucide-react';
@@ -33,7 +33,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
   const [city, setCity] = useState('Kisii, Kenya');
   const [neighborhood, setNeighborhood] = useState('');
   const [preferredTimes, setPreferredTimes] = useState('Weekend mornings & sunset walks');
-  const [favoriteSpot, setFavoriteSpot] = useState('Milimani Garden Cafe · Kisii');
+  const [favoriteSpot, setFavoriteSpot] = useState('Milimani Garden Cafe Â· Kisii');
   const [bio, setBio] = useState('');
 
   // Step 2: Pet & Primary Photo
@@ -180,7 +180,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
       onComplete(cleanProfile);
     } catch (err) {
       setSaving(false);
-      setError('Could not save your profile. Please verify your entries and try again.');
+      setError('Registration failed: ' + (err instanceof Error ? err.message : String(err)));
       handleFirestoreError(err, OperationType.WRITE, `profiles/${user.uid}`);
     }
   };
@@ -244,7 +244,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                   />
                   {computedAge !== null && (
                     <p className={`text-xs font-medium mt-1 ${computedAge >= 18 ? 'text-[#1877F2]' : 'text-[#E41E3F]'}`}>
-                      {computedAge >= 18 ? `Confirmed age: ${computedAge}` : `Under 18 (${computedAge}) — cannot register`}
+                      {computedAge >= 18 ? `Confirmed age: ${computedAge}` : `Under 18 (${computedAge}) â€” cannot register`}
                     </p>
                   )}
                 </div>
@@ -321,7 +321,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                     value={favoriteSpot}
                     onChange={(e) => setFavoriteSpot(e.target.value)}
                     maxLength={100}
-                    placeholder="e.g., Milimani Garden Cafe · Kisii"
+                    placeholder="e.g., Milimani Garden Cafe Â· Kisii"
                     className="w-full px-3.5 py-2.5 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
                   />
                 </div>
@@ -386,7 +386,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             </div>
           )}
 
-          <div className="mt-8 pt-5 border-t border-[#E4E6EB] flex items-center justify-between">
+          {error && <div role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}`r`n          <div className="mt-8 pt-5 border-t border-[#E4E6EB] flex items-center justify-between">
             <button
               type="button"
               onClick={handleFinish}
@@ -402,3 +402,6 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
     </div>
   );
 };
+
+
+
