@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-fb-blue: #1877F2;
+  --color-fb-blue-hover: #166FE5;
+  --color-fb-bg: #F0F2F5;
+  --color-fb-ink: #050505;
+  --color-fb-muted: #65676B;
+  --color-fb-border: #E4E6EB;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #F0F2F5;
+    color: #050505;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
