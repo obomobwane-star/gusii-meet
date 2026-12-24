@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { initializeApp, cert, getApps, getApp } from 'firebase-admin/app';
@@ -331,6 +331,10 @@ app.post('/api/unlocks', authenticate, async (req, res) => {
   }
 });
 
+app.use(express.static('dist'));
+app.get('*', (req, res, next) => { if (req.path.startsWith('/api/')) return next(); res.sendFile('index.html', { root: 'dist' }); });
+
 const port = Number(process.env.PORT || 10000);
 app.listen(port, () => console.log(`Gusii Meet payment API listening on ${port}`));
+
 
