@@ -1,7 +1,8 @@
 ﻿import React, { useEffect, useState } from 'react';
 import {
   onAuthStateChanged,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   User,
 } from 'firebase/auth';
@@ -56,6 +57,7 @@ export function AppContent() {
 
   useEffect(() => {
     testConnection();
+    getRedirectResult(auth).catch((err) => setAuthError(err instanceof Error ? err.message : 'Sign-in failed.'));
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (!nextUser) {
@@ -97,7 +99,7 @@ export function AppContent() {
     setSigningIn(true);
     setAuthError('');
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithRedirect(auth, googleProvider);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Sign-in cancelled or failed.';
       setAuthError(msg);
@@ -402,4 +404,5 @@ export default function App() {
     </ErrorBoundary>
   );
 }
+
 
