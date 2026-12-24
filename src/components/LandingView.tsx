@@ -164,7 +164,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </span>
             <button
               type="button"
-              onClick={onSignIn}
+              onClick={() => { setAuthMode("login"); setAuthModalOpen(true); }}
               disabled={signingIn}
               className="px-4 py-2 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer disabled:opacity-60"
             >
@@ -252,7 +252,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={onSignIn}
+                  onClick={() => { setAuthMode("login"); setAuthModalOpen(true); }}
                   disabled={signingIn}
                   className="w-full py-2.5 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold cursor-pointer"
                 >
@@ -309,7 +309,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={onSignIn}
+                onClick={() => { setAuthMode("login"); setAuthModalOpen(true); }}
                 className="px-4 py-2 rounded-lg bg-[#E7F3FF] hover:bg-[#DBEAFE] text-[#1877F2] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Join free
@@ -974,7 +974,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               {authMode === 'login' ? 'New here? Create an account' : 'Already registered? Log in'}
             </button>
             <div className="text-center text-xs text-gray-500">OR</div>
-            <button type="button" onClick={onSignIn} disabled={signingIn} className="w-full py-3 rounded-lg border border-gray-300 font-bold disabled:opacity-60">
+            <button type="button" onClick={() => { setAuthMode("login"); setAuthModalOpen(true); }} disabled={signingIn} className="w-full py-3 rounded-lg border border-gray-300 font-bold disabled:opacity-60">
               Continue with Google
             </button>
             <p className="text-xs text-gray-500 text-center">You can sign in without email confirmation. Gusii Meet is for adults aged 18 and over.</p>
@@ -1010,7 +1010,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </div>
             <button
               type="button"
-              onClick={onSignIn}
+              onClick={() => { setAuthMode("login"); setAuthModalOpen(true); }}
               disabled={signingIn}
               className="w-full h-11 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-bold cursor-pointer disabled:opacity-60"
             >
@@ -1022,5 +1022,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
     </div>
   );
 };
+
 
 
