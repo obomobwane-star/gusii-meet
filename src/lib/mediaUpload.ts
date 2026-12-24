@@ -1,8 +1,5 @@
-import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
-import { storage } from '../firebase';
-
-export const MAX_IMAGE_SOURCE_BYTES = 15 * 1024 * 1024; // 15 MB before compression
-export const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB max video upload
+﻿export const MAX_IMAGE_SOURCE_BYTES = 15 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
 export type MediaFolder = 'posts' | 'stories' | 'profiles';
 
@@ -13,10 +10,6 @@ export interface UploadedMediaResult {
   durationSec?: number;
 }
 
-/**
- * Resizes and compresses a gallery image file to JPEG in the browser so uploads
- * are fast, sharp, and lightweight on mobile data connections.
- */
 export async function compressImageFile(
   file: File,
   maxDim = 1440,
@@ -58,9 +51,6 @@ export async function compressImageFile(
   }
 }
 
-/**
- * Reads duration (in whole seconds) of a local video file before uploading.
- */
 export function probeVideoDurationSec(file: File): Promise<number | undefined> {
   return new Promise((resolve) => {
     const objectUrl = URL.createObjectURL(file);
@@ -82,33 +72,6 @@ export function probeVideoDurationSec(file: File): Promise<number | undefined> {
   });
 }
 
-function translateStorageError(err: unknown): string {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err
-      ? String((err as { code?: unknown }).code)
-      : '';
-  if (code === 'storage/unauthorized') {
-    return 'Gallery upload was blocked by Firebase Storage permissions. Apply storage.rules in your Firebase Console to allow member uploads, or paste an https:// link.';
-  }
-  if (code === 'storage/bucket-not-found') {
-    return 'Firebase Storage bucket is not initialized yet. Enable Storage in Firebase Console to upload directly from your gallery.';
-  }
-  if (code === 'storage/quota-exceeded') {
-    return 'Storage quota has been reached. Try a smaller file or contact the admin.';
-  }
-  if (code === 'storage/canceled') {
-    return 'Upload cancelled.';
-  }
-  if (err instanceof Error && err.message) {
-    return err.message;
-  }
-  return 'Could not upload media from your gallery. Please try again.';
-}
-
-/**
- * Uploads a fresh photo or video picked from the user's gallery into Firebase Storage
- * under uploads/{uid}/{folder}/{timestamp}_{rand}.{ext} and returns its HTTPS download URL.
- */
 export async function uploadMediaFile(options: {
   file: File;
   folder: MediaFolder;
@@ -124,11 +87,8 @@ export async function uploadMediaFile(options: {
   }
 
   let uploadBlob: Blob = file;
-  let contentType = file.type;
-  let ext = isVideo ? (file.name.split('.').pop()?.toLowerCase() || 'mp4') : 'jpg';
-  if (!/^[a-z0-9]{2,5}$/.test(ext)) ext = isVideo ? 'mp4' : 'jpg';
-
   let durationSec: number | undefined;
+
   if (isVideo) {
     if (file.size > MAX_VIDEO_BYTES) {
       throw new Error('Video must be 25 MB or smaller. Trim it in your gallery and try again.');
@@ -136,50 +96,77 @@ export async function uploadMediaFile(options: {
     durationSec = await probeVideoDurationSec(file);
   } else {
     uploadBlob = await compressImageFile(file);
-    contentType = 'image/jpeg';
-    ext = 'jpg';
   }
 
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+  if (!cloudName || !uploadPreset) {
+    throw new Error('Cloudinary is not configured. Check your .env.local settings.');
+  }
+
+  const resourceType = isVideo ? 'video' : 'image';
   const safeFolder = folder.replace(/[^a-z0-9_-]/gi, '');
-  const objectPath = `uploads/${uid}/${safeFolder}/${Date.now()}_${Math.random()
-    .toString(36)
-    .slice(2, 8)}.${ext}`;
-  const storageRef = ref(storage, objectPath);
+  const formData = new FormData();
 
-  try {
-    const task = uploadBytesResumable(storageRef, uploadBlob, {
-      contentType,
-      cacheControl: 'public, max-age=31536000',
-    });
+  formData.append('file', uploadBlob, isVideo ? file.name : 'photo.jpg');
+  formData.append('upload_preset', uploadPreset);
+  formData.append('folder', `gusii-meet/${uid}/${safeFolder}`);
 
-    const url = await new Promise<string>((resolve, reject) => {
-      task.on(
-        'state_changed',
-        (snapshot) => {
-          if (onProgress && snapshot.totalBytes > 0) {
-            const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-            onProgress(pct);
-          }
-        },
-        (error) => reject(error),
-        async () => {
-          try {
-            const downloadUrl = await getDownloadURL(task.snapshot.ref);
-            resolve(downloadUrl);
-          } catch (e) {
-            reject(e);
-          }
-        }
-      );
-    });
+  const result = await new Promise<{
+    secure_url?: string;
+    bytes?: number;
+    duration?: number;
+    error?: { message?: string };
+  }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(
+      'POST',
+      `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`
+    );
 
-    return {
-      url,
-      mediaType: isVideo ? 'video' : 'photo',
-      sizeBytes: uploadBlob.size,
-      ...(durationSec !== undefined ? { durationSec } : {}),
+    xhr.upload.onprogress = (event) => {
+      if (onProgress && event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
     };
-  } catch (err) {
-    throw new Error(translateStorageError(err));
-  }
+
+    xhr.onload = () => {
+      let data: {
+        secure_url?: string;
+        bytes?: number;
+        duration?: number;
+        error?: { message?: string };
+      };
+
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        reject(new Error('Cloudinary returned an invalid response. Please try again.'));
+        return;
+      }
+
+      if (xhr.status < 200 || xhr.status >= 300 || !data.secure_url) {
+        reject(new Error(data.error?.message || 'Cloudinary upload failed. Please try again.'));
+        return;
+      }
+
+      resolve(data);
+    };
+
+    xhr.onerror = () => reject(new Error('Network error while uploading. Check your internet connection.'));
+    xhr.onabort = () => reject(new Error('Upload cancelled.'));
+    xhr.send(formData);
+  });
+
+  onProgress?.(100);
+
+  return {
+    url: result.secure_url!,
+    mediaType: isVideo ? 'video' : 'photo',
+    sizeBytes: result.bytes ?? uploadBlob.size,
+    ...(durationSec !== undefined
+      ? { durationSec: result.duration ?? durationSec }
+      : {}),
+  };
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ProfilePackages } from './ProfilePackages';
 import { Check, CreditCard, ShieldCheck, X, Receipt } from 'lucide-react';
 import {
   collection,
@@ -217,6 +218,8 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ currentUserProfile }
         </div>
       )}
 
+      <ProfilePackages currentUserProfile={currentUserProfile} />
+
       {/* Payment History Table */}
       <section className="bg-white border border-[#E4E6EB] rounded-2xl overflow-hidden shadow-xs">
         <div className="px-6 py-4 border-b border-[#E4E6EB] flex items-center gap-2.5">
@@ -384,3 +387,4 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ currentUserProfile }
     </div>
   );
 };
+

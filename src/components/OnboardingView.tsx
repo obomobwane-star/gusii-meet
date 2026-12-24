@@ -399,221 +399,33 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                 <div className="md:col-span-5">
-                  <p className="text-sm font-semibold mb-2">Primary photo preview</p>
+                  <p className="text-sm font-semibold mb-2">Your profile photo</p>
                   <div className="aspect-[3/4] rounded-xl overflow-hidden border border-[#E4E6EB] bg-[#F0F2F5]">
-                    <SafeImage
-                      src={activePreviewUrl}
-                      alt="Primary profile photo preview with pet"
-                      className="w-full h-full object-cover"
-                      fallbackLabel={petName || 'Owner & Pet'}
-                    />
+                    <SafeImage src={activePreviewUrl} alt="Your dating profile photo" className="w-full h-full object-cover" fallbackLabel={displayName || 'Your photo'} />
                   </div>
                 </div>
-
                 <div className="md:col-span-7 space-y-4">
-                  <GalleryMediaPicker
-                    uid={user.uid}
-                    folder="profiles"
-                    mode="photo"
-                    value={{ url: customPhotoUrl.trim() || primaryPhotoUrl, mediaType: 'photo' }}
-                    onChange={(next) => {
-                      if (next?.url) {
-                        setPrimaryPhotoUrl(next.url);
-                        setCustomPhotoUrl('');
-                        const matchedPreset = PRESET_PORTRAITS.find((p) => p.url === next.url);
-                        if (matchedPreset) setPetSpecies(matchedPreset.species);
-                      }
-                    }}
-                    compact
-                    showPresets
-                    uploadingStateChange={setUploadingPhoto}
-                    label="Upload a fresh photo from your gallery or camera"
-                  />
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-sm font-semibold mb-1">Pet name</label>
-                      <input
-                        type="text"
-                        value={petName}
-                        onChange={(e) => setPetName(e.target.value)}
-                        maxLength={50}
-                        placeholder="e.g., Biscuit"
-                        className="w-full px-3 py-2 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold mb-1">Species</label>
-                      <select
-                        value={petSpecies}
-                        onChange={(e) => setPetSpecies(e.target.value as PetSpecies)}
-                        className="w-full px-3 py-2 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
-                      >
-                        <option value="dog">Dog</option>
-                        <option value="cat">Cat</option>
-                        <option value="rabbit">Rabbit</option>
-                        <option value="bird">Bird</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-sm font-semibold mb-1">Breed</label>
-                      <input
-                        type="text"
-                        value={petBreed}
-                        onChange={(e) => setPetBreed(e.target.value)}
-                        maxLength={80}
-                        placeholder="e.g., Golden Retriever"
-                        className="w-full px-3 py-2 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold mb-1">Pet age</label>
-                      <input
-                        type="text"
-                        value={petAge}
-                        onChange={(e) => setPetAge(e.target.value)}
-                        maxLength={30}
-                        placeholder="e.g., 3 years"
-                        className="w-full px-3 py-2 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
-                      />
-                    </div>
+                  <GalleryMediaPicker uid={user.uid} folder="profiles" mode="photo" value={{ url: customPhotoUrl.trim() || primaryPhotoUrl, mediaType: 'photo' }} onChange={(next) => { if (next?.url) { setPrimaryPhotoUrl(next.url); setCustomPhotoUrl(''); } }} compact showPresets={false} uploadingStateChange={setUploadingPhoto} label="Upload your photo from your gallery or camera" />
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Your interests</label>
+                    <input type="text" value={petBreed} onChange={(e) => setPetBreed(e.target.value)} maxLength={80} placeholder="e.g. Music, travel, business, nature" className="w-full px-3 py-2 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg" />
                   </div>
                 </div>
               </div>
-
               <div>
-                <p className="text-sm font-semibold mb-2">
-                  Pet personality ({petPersonality.length}/6 selected)
-                </p>
+                <p className="text-sm font-semibold mb-2">Your personality ({petPersonality.length}/6)</p>
                 <div className="flex flex-wrap gap-2">
                   {PET_TRAIT_OPTIONS.map((trait) => {
                     const selected = petPersonality.includes(trait);
-                    return (
-                      <button
-                        type="button"
-                        key={trait}
-                        onClick={() => toggleTrait(trait)}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
-                          selected
-                            ? 'bg-[#1877F2] text-white border-[#1877F2]'
-                            : 'bg-[#F0F2F5] text-[#65676B] border-[#E4E6EB] hover:border-[#1877F2]/50 hover:text-[#050505]'
-                        }`}
-                      >
-                        {trait}
-                      </button>
-                    );
+                    return <button type="button" key={trait} onClick={() => toggleTrait(trait)} className={`px-3 py-1.5 text-xs font-semibold rounded-lg border ${selected ? 'bg-[#1877F2] text-white border-[#1877F2]' : 'bg-[#F0F2F5] text-[#65676B] border-[#E4E6EB]'}`}>{trait}</button>;
                   })}
                 </div>
               </div>
-
               <div>
-                <label className="block text-sm font-semibold mb-1.5">Pet personality note (optional)</label>
-                <textarea
-                  rows={2}
-                  value={petBio}
-                  onChange={(e) => setPetBio(e.target.value)}
-                  maxLength={400}
-                  placeholder="How does your pet behave around new people and other animals?"
-                  className="w-full px-3.5 py-2 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2] resize-none"
-                />
-              </div>
-
-              <label className="flex items-center gap-3 text-sm text-[#050505] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={petVaccinated}
-                  onChange={(e) => setPetVaccinated(e.target.checked)}
-                  className="w-4 h-4 accent-[#1877F2]"
-                />
-                <span>My pet is up to date on core vaccinations</span>
-              </label>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-5">
-              <div className="flex items-start gap-3 p-4 rounded-xl bg-[#E7F3FF] border border-[#1877F2]/20">
-                <ShieldCheck className="w-5 h-5 text-[#1877F2] shrink-0 mt-0.5" />
-                <div className="text-sm">
-                  <p className="font-bold text-[#050505] mb-0.5">
-                    Mandatory security verification comes next
-                  </p>
-                  <p className="text-[#65676B]">
-                    After finishing your profile, both women and men can submit identity verification for admin approval directly from the Profile tab.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold mb-1.5">Phone number (hidden until paid)</label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    maxLength={30}
-                    placeholder="+254 712 345 678"
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
-                  />
-                  <p className="text-[11px] text-[#65676B] mt-1">
-                    Hidden on your profile — revealed only after a member pays KSh 100 (24h pass).
-                  </p>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1.5">Emergency contact name (optional)</label>
-                  <input
-                    type="text"
-                    value={emergencyContactName}
-                    onChange={(e) => setEmergencyContactName(e.target.value)}
-                    maxLength={80}
-                    placeholder="Trusted friend or family"
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
-                  />
-                </div>
-              </div>
-
-              <div className="sm:w-1/2 sm:pr-2">
-                <label className="block text-sm font-semibold mb-1.5">Emergency contact phone (optional)</label>
-                <input
-                  type="tel"
-                  value={emergencyContactPhone}
-                  onChange={(e) => setEmergencyContactPhone(e.target.value)}
-                  maxLength={30}
-                  placeholder="+254 700 000 000"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
-                />
-              </div>
-
-              <label className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F0F2F5] border border-[#E4E6EB] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={photoPromise}
-                  onChange={(e) => setPhotoPromise(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-[#1877F2]"
-                />
-                <span className="text-sm text-[#050505]">
-                  I confirm that my primary photo prominently features my pet alongside me and agrees with Gusii Meet community safety standards.
-                </span>
-              </label>
-
-              <div className="pt-4 border-t border-[#E4E6EB] flex items-center gap-4 text-sm text-[#65676B]">
-                <PawPrint className="w-4 h-4 text-[#1877F2] shrink-0" />
-                <span>
-                  Ready as <strong className="text-[#050505]">{displayName}</strong> ({computedAge}) with{' '}
-                  <strong className="text-[#050505]">{petName}</strong> ({petBreed}) · {city}
-                </span>
+                <label className="block text-sm font-semibold mb-1.5">A little about you (optional)</label>
+                <textarea rows={3} value={petBio} onChange={(e) => setPetBio(e.target.value)} maxLength={400} placeholder="Tell other members about yourself and the connection you are looking for." className="w-full px-3.5 py-2 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg resize-none" />
               </div>
             </div>
-          )}
-
-          {error && (
-            <p className="mt-5 text-xs text-[#E41E3F] bg-[#E41E3F]/8 rounded-lg px-3.5 py-2.5">
-              {error}
-            </p>
           )}
 
           <div className="mt-8 pt-5 border-t border-[#E4E6EB] flex items-center justify-between">

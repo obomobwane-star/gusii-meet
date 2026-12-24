@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -151,6 +151,29 @@ export function AppContent() {
     );
   }
 
+  if (window.location.pathname === '/admin') {
+    if (!isAdmin) {
+      return (
+        <div className="min-h-screen bg-[#F0F2F5] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white rounded-xl p-8 text-center">
+            <h2 className="text-2xl font-bold mb-3">Admin access required</h2>
+            <p className="text-sm text-[#65676B] mb-5">
+              You must sign in with an authorized administrator account.
+            </p>
+            <a href="/" className="text-[#1877F2] font-semibold">
+              Return to Gusii Meet
+            </a>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="min-h-screen bg-[#F0F2F5]">
+        <AdminPanelView adminUid={user.uid} />
+      </div>
+    );
+  }
   if (!profile) {
     return (
       <OnboardingView
@@ -187,7 +210,6 @@ export function AppContent() {
         { id: 'discover', label: 'Swipe', icon: Flame },
         { id: 'matches', label: 'Chats', icon: MessageCircle },
         { id: 'services', label: 'Services', icon: CreditCard },
-        { id: 'admin', label: 'Admin', icon: Shield },
       ]
     : [
         { id: 'photos', label: 'Feed', icon: Home },
@@ -380,3 +402,4 @@ export default function App() {
     </ErrorBoundary>
   );
 }
+
