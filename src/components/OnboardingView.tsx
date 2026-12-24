@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User } from 'firebase/auth';
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import { ShieldCheck, PawPrint, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { Gender, LookingFor, PetSpecies, Profile } from '../types';
 import { computeAgeFromDob, PET_TRAIT_OPTIONS, PRESET_PORTRAITS } from '../constants';
@@ -46,7 +46,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
   const [petAge, setPetAge] = useState('');
   const [petPersonality, setPetPersonality] = useState<string[]>(['Social', 'Playful']);
   const [petBio, setPetBio] = useState('');
-  const [petVaccinated, setPetVaccinated] = useState(true);
+  const [setPetVaccinated] = useState(true);
 
   // Step 3: Private Safety Contact
   const [phone, setPhone] = useState('');
@@ -108,32 +108,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
   const validateStep2 = (): boolean => {
     const activeUrl = customPhotoUrl.trim() || primaryPhotoUrl;
     if (!activeUrl.startsWith('/src/assets/images/') && !activeUrl.startsWith('https://')) {
-      setError('Primary photo URL must be a preset portrait or start with https://');
-      return false;
-    }
-    if (petName.trim().length < 1) {
-      setError('Please enter your pet’s name.');
-      return false;
-    }
-    if (petBreed.trim().length < 2) {
-      setError('Please enter your pet’s breed.');
-      return false;
-    }
-    if (petAge.trim().length < 1) {
-      setError('Please enter your pet’s age.');
-      return false;
-    }
-    if (petPersonality.length < 1) {
-      setError('Select at least one personality trait for your pet.');
-      return false;
-    }
-    const leak = findPhoneLeakError({
-      'Pet name': petName,
-      'Pet breed': petBreed,
-      'Pet bio': petBio,
-    });
-    if (leak) {
-      setError(leak);
+      setError('Please upload a valid profile photo.');
       return false;
     }
     setError('');
@@ -142,10 +117,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
 
   const handleFinish = async () => {
     if (!validateStep1() || !validateStep2() || !computedAge) return;
-    if (!photoPromise) {
-      setError('Please confirm your primary photo prominently features your pet alongside you.');
-      return;
-    }
+    
     setSaving(true);
     setError('');
 
@@ -163,10 +135,10 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
       ...(favoriteSpot.trim() ? { favoriteSpot: favoriteSpot.trim().slice(0, 100) } : {}),
       bio: bio.trim().slice(0, 500),
       primaryPhotoUrl: finalPhotoUrl,
-      petName: petName.trim().slice(0, 50),
+      petName: displayName.trim().slice(0, 50),
       petSpecies,
-      petBreed: petBreed.trim().slice(0, 80),
-      petAge: petAge.trim().slice(0, 30),
+      petBreed: petBreed.trim().slice(0, 80) || 'Not specified',
+      petAge: String(computedAge),
       petPersonality: petPersonality.slice(0, 6),
       ...(petBio.trim() ? { petBio: petBio.trim().slice(0, 400) } : {}),
       petVaccinated,
@@ -234,33 +206,19 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
       <main className="max-w-4xl mx-auto px-6 py-10">
         <div className="mb-8">
           <p className="text-xs font-mono font-semibold text-[#1877F2] mb-2 tabular-nums">
-            Step {step} of 3
+            Create your dating profile
           </p>
           <h1 className="font-display text-3xl font-bold text-[#050505] tracking-tight mb-2">
-            {step === 1 && 'Confirm your age & location'}
-            {step === 2 && 'Feature your pet in your primary portrait'}
-            {step === 3 && 'Private safety contact & final review'}
+            'Join Gusii Meet'
           </h1>
           <p className="text-sm text-[#65676B]">
-            {step === 1 && 'Your exact birth date stays private. Only your confirmed age (18+) appears on your profile.'}
-            {step === 2 && 'Both women and men showcase their pets prominently in their primary profile photo.'}
-            {step === 3 && 'Private contact details are strictly hidden from discovery and visible only to you and admin reviewers.'}
+            'Create your profile and meet people near you.'
           </p>
 
-          <div className="flex items-center gap-2 mt-6">
-            {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className={`h-1.5 flex-1 rounded-full transition-colors ${
-                  n <= step ? 'bg-[#1877F2]' : 'bg-[#E4E6EB]'
-                }`}
-              />
-            ))}
-          </div>
         </div>
 
         <div className="bg-white border border-[#E4E6EB] rounded-2xl p-6 sm:p-8 shadow-xs">
-          {step === 1 && (
+          {true && (
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -346,18 +304,18 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5">Preferred playdate times</label>
+                  <label className="block text-sm font-semibold mb-1.5">When are you available to meet?</label>
                   <input
                     type="text"
                     value={preferredTimes}
                     onChange={(e) => setPreferredTimes(e.target.value)}
                     maxLength={100}
-                    placeholder="e.g., Sat & Sun mornings"
+                    placeholder="e.g., Weekends and evenings"
                     className="w-full px-3.5 py-2.5 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/30 focus:border-[#1877F2]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5">Favorite park / cafe spot</label>
+                  <label className="block text-sm font-semibold mb-1.5">Favorite place to meet</label>
                   <input
                     type="text"
                     value={favoriteSpot}
@@ -395,7 +353,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             </div>
           )}
 
-          {step === 2 && (
+          {true && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                 <div className="md:col-span-5">
@@ -422,50 +380,22 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1.5">A little about you (optional)</label>
+                <label className="block text-sm font-semibold mb-1.5">About you (optional)</label>
                 <textarea rows={3} value={petBio} onChange={(e) => setPetBio(e.target.value)} maxLength={400} placeholder="Tell other members about yourself and the connection you are looking for." className="w-full px-3.5 py-2 text-sm bg-[#F0F2F5] border border-[#E4E6EB] rounded-lg resize-none" />
               </div>
             </div>
           )}
 
           <div className="mt-8 pt-5 border-t border-[#E4E6EB] flex items-center justify-between">
-            {step > 1 ? (
-              <button
-                type="button"
-                onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#65676B] hover:text-[#050505] cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back
-              </button>
-            ) : (
-              <div />
-            )}
-
-            {step < 3 ? (
-              <button
-                type="button"
-                disabled={uploadingPhoto}
-                onClick={() => {
-                  if (step === 1 && validateStep1()) setStep(2);
-                  if (step === 2 && validateStep2()) setStep(3);
-                }}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#1877F2] text-white text-sm font-semibold hover:bg-[#166FE5] disabled:opacity-60 transition-colors cursor-pointer"
-              >
-                {uploadingPhoto ? 'Uploading photo...' : 'Continue'}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleFinish}
-                disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#1877F2] text-white text-sm font-semibold hover:bg-[#166FE5] disabled:opacity-60 transition-colors cursor-pointer"
-              >
-                {saving ? 'Creating profile...' : 'Complete profile'}
-                <Check className="w-4 h-4" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleFinish}
+              disabled={saving || uploadingPhoto}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#1877F2] text-white text-sm font-semibold hover:bg-[#166FE5] disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {saving ? 'Creating profile...' : uploadingPhoto ? 'Uploading photo...' : 'Create my profile'}
+              <Check className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </main>
