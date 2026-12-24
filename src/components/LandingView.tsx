@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import {
   BadgeCheck,
   Calendar,
@@ -31,6 +31,7 @@ import { maskPhoneNumbers } from '../lib/phoneGuard';
 
 interface LandingViewProps {
   onSignIn: () => void;
+  onEmailAuth: (email: string, password: string, mode: 'register' | 'login') => Promise<void>;
   signingIn: boolean;
   authError: string;
 }
@@ -39,10 +40,15 @@ type PublicTab = 'feed' | 'members' | 'stories';
 
 export const LandingView: React.FC<LandingViewProps> = ({
   onSignIn,
+  onEmailAuth,
   signingIn,
   authError,
 }) => {
   const [activeTab, setActiveTab] = useState<PublicTab>('feed');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
   const [feedFilter, setFeedFilter] = useState<'all' | 'kisii' | 'nairobi' | 'dogs'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -221,7 +227,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent p-3 flex flex-col justify-end text-white">
-                  <p className="text-sm font-bold leading-tight">Kisii & Kenya’s pet dating page</p>
+                  <p className="text-sm font-bold leading-tight">Kisii & Kenyaâ€™s pet dating page</p>
                   <p className="text-[11px] text-white/90">18+ verified men & women</p>
                 </div>
               </div>
@@ -235,7 +241,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <div className="flex items-start gap-2.5">
                   <Lock className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
                   <p>
-                    <strong>KSh {CHAT_UNLOCK_KES} to Chat (1 Day).</strong> Only pay when you want to message someone — valid 24 hours per profile.
+                    <strong>KSh {CHAT_UNLOCK_KES} to Chat (1 Day).</strong> Only pay when you want to message someone â€” valid 24 hours per profile.
                   </p>
                 </div>
                 <div className="flex items-start gap-2.5">
@@ -313,7 +319,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {/* Free Stories Bar */}
             <div className="bg-white rounded-xl border border-[#E4E6EB] p-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
               <div className="flex items-center justify-between mb-2 px-1">
-                <p className="text-xs font-bold text-[#65676B]">Today’s Stories · Free to view</p>
+                <p className="text-xs font-bold text-[#65676B]">Todayâ€™s Stories Â· Free to view</p>
                 <button
                   type="button"
                   onClick={() => setActiveTab('stories')}
@@ -380,7 +386,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                           {p.city}
                         </p>
                         <p className="text-xs font-medium text-[#050505] mt-1">
-                          {p.petName} · {p.petBreed}
+                          {p.petName} Â· {p.petBreed}
                         </p>
                         <p className="text-xs text-[#65676B] mt-1 line-clamp-2">{maskPhoneNumbers(p.bio)}</p>
                       </div>
@@ -396,7 +402,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                           className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold cursor-pointer"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
-                          Chat · 100 bob
+                          Chat Â· 100 bob
                         </button>
                         <button
                           type="button"
@@ -497,7 +503,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                               </p>
                               <p className="text-xs text-[#65676B] truncate">
                                 {post.petTag}
-                                {post.location ? ` · ${post.location}` : ''}
+                                {post.location ? ` Â· ${post.location}` : ''}
                               </p>
                             </div>
                           </button>
@@ -535,7 +541,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
                         <div className="px-4 py-2 flex items-center justify-between text-xs text-[#65676B] tabular-nums">
                           <span>{post.likesCount} likes</span>
-                          <span>Free preview · KSh {CHAT_UNLOCK_KES}/day to chat</span>
+                          <span>Free preview Â· KSh {CHAT_UNLOCK_KES}/day to chat</span>
                         </div>
 
                         <div className="mx-4 py-1 border-t border-[#E4E6EB] grid grid-cols-3 gap-1">
@@ -648,7 +654,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
       <footer className="bg-white border-t border-[#E4E6EB] py-5 mt-8">
         <div className="max-w-[1440px] mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#65676B]">
           <span className="font-bold text-[#1877F2] text-sm">gusii meet</span>
-          <span>Free to browse · KSh {CHAT_UNLOCK_KES} per profile for 24h chat · 18+ verified Kenya community</span>
+          <span>Free to browse Â· KSh {CHAT_UNLOCK_KES} per profile for 24h chat Â· 18+ verified Kenya community</span>
         </div>
       </footer>
 
@@ -702,7 +708,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     }}
                     className="flex-1 py-2.5 rounded-lg bg-[#15803D] text-white text-xs font-bold cursor-pointer"
                   >
-                    Unlock chat · KSh {CHAT_UNLOCK_KES} / 24h
+                    Unlock chat Â· KSh {CHAT_UNLOCK_KES} / 24h
                   </button>
                   <button
                     type="button"
@@ -763,7 +769,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 }}
                 className="px-4 py-2 rounded-lg bg-[#15803D] text-white text-xs font-bold shrink-0 cursor-pointer"
               >
-                Chat · 100 bob
+                Chat Â· 100 bob
               </button>
             </div>
           </div>
@@ -790,7 +796,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   onClick={() =>
                     setZoomPhoto({
                       url: previewProfile.primaryPhotoUrl,
-                      caption: `${previewProfile.displayName}, ${previewProfile.age} · ${previewProfile.petName} (${previewProfile.petBreed})`,
+                      caption: `${previewProfile.displayName}, ${previewProfile.age} Â· ${previewProfile.petName} (${previewProfile.petBreed})`,
                     })
                   }
                   className="w-full h-full block cursor-zoom-in"
@@ -810,7 +816,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   <X className="w-4 h-4" />
                 </button>
                 <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-black/60 text-white text-[11px] font-semibold">
-                  Tap photo to enlarge · Free view
+                  Tap photo to enlarge Â· Free view
                 </span>
               </div>
 
@@ -823,7 +829,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   <p className="text-xs text-[#65676B] flex items-center gap-1 mt-0.5">
                     <MapPin className="w-3.5 h-3.5 text-[#1877F2]" />
                     {previewProfile.city}
-                    {previewProfile.neighborhood ? ` · ${previewProfile.neighborhood}` : ''}
+                    {previewProfile.neighborhood ? ` Â· ${previewProfile.neighborhood}` : ''}
                   </p>
                   {previewProfile.favoriteSpot && (
                     <p className="text-xs text-[#65676B] mt-1">
@@ -848,7 +854,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <div className="rounded-xl bg-[#F0F2F5] p-3.5 text-xs space-y-2">
                   <p className="font-bold text-[#050505] flex items-center gap-1.5">
                     <PawPrint className="w-3.5 h-3.5 text-[#1877F2]" />
-                    {previewProfile.petName} · {previewProfile.petBreed} ({previewProfile.petAge})
+                    {previewProfile.petName} Â· {previewProfile.petBreed} ({previewProfile.petAge})
                   </p>
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-[#65676B]">
                     <p>Species: <strong className="text-[#050505] capitalize">{previewProfile.petSpecies}</strong></p>
@@ -946,6 +952,35 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </div>
       )}
 
+      {authModalOpen && (
+        <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold">{authMode === 'login' ? 'Log in to Gusii Meet' : 'Create your free account'}</h2>
+              <button type="button" onClick={() => setAuthModalOpen(false)} className="p-2 rounded-lg hover:bg-gray-100"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); void onEmailAuth(authEmail, authPassword, authMode); }} className="space-y-3">
+              <label className="block text-sm font-medium">Email address
+                <input type="email" required autoComplete="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="mt-1 w-full border border-gray-300 rounded-lg p-3 text-sm" placeholder="you@example.com" />
+              </label>
+              <label className="block text-sm font-medium">Password
+                <input type="password" required minLength={6} autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} className="mt-1 w-full border border-gray-300 rounded-lg p-3 text-sm" placeholder="At least 6 characters" />
+              </label>
+              <button type="submit" disabled={signingIn} className="w-full py-3 rounded-lg bg-[#1877F2] text-white font-bold disabled:opacity-60">
+                {signingIn ? 'Please wait...' : authMode === 'login' ? 'Log in with email' : 'Create account'}
+              </button>
+            </form>
+            <button type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); }} className="w-full text-sm text-[#1877F2] font-semibold">
+              {authMode === 'login' ? 'New here? Create an account' : 'Already registered? Log in'}
+            </button>
+            <div className="text-center text-xs text-gray-500">OR</div>
+            <button type="button" onClick={onSignIn} disabled={signingIn} className="w-full py-3 rounded-lg border border-gray-300 font-bold disabled:opacity-60">
+              Continue with Google
+            </button>
+            <p className="text-xs text-gray-500 text-center">You can sign in without email confirmation. Gusii Meet is for adults aged 18 and over.</p>
+          </div>
+        </div>
+      )}
       {/* Sign-In Prompt Modal (triggered only for gated actions) */}
       {signInPrompt.open && (
         <div
@@ -987,3 +1022,5 @@ export const LandingView: React.FC<LandingViewProps> = ({
     </div>
   );
 };
+
+

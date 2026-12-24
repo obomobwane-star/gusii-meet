@@ -1,11 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
-import {
-  onAuthStateChanged,
-  signInWithRedirect,
-  getRedirectResult,
-  signOut,
-  User,
-} from 'firebase/auth';
+import { onAuthStateChanged, signInWithRedirect, getRedirectResult, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from 'firebase/firestore';
 import {
   Home,
@@ -108,6 +102,32 @@ export function AppContent() {
     }
   };
 
+  const handleEmailAuth = async (email: string, password: string, mode: 'register' | 'login') => {
+    setSigningIn(true);
+    setAuthError('');
+    try {
+      if (mode === 'register') {
+        await createUserWithEmailAndPassword(auth, email.trim(), password);
+      } else {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      const messages: Record<string, string> = {
+        'auth/email-already-in-use': 'This email already has an account. Please log in.',
+        'auth/invalid-email': 'Please enter a valid email address.',
+        'auth/weak-password': 'Use a password with at least 6 characters.',
+        'auth/invalid-credential': 'Incorrect email or password.',
+        'auth/user-not-found': 'No account found. Please create an account.',
+        'auth/wrong-password': 'Incorrect email or password.',
+        'auth/too-many-requests': 'Too many attempts. Please try again later.',
+        'auth/operation-not-allowed': 'Email/password sign-in is not enabled in Firebase yet.'
+      };
+      setAuthError(messages[code] || (err instanceof Error ? err.message : 'Email sign-in failed.'));
+    } finally {
+      setSigningIn(false);
+    }
+  };
   const handleSignOut = async () => {
     await signOut(auth);
     setActiveView('photos');
@@ -147,6 +167,7 @@ export function AppContent() {
     return (
       <LandingView
         onSignIn={handleSignIn}
+        onEmailAuth={handleEmailAuth}
         signingIn={signingIn}
         authError={authError}
       />
@@ -404,5 +425,9 @@ export default function App() {
     </ErrorBoundary>
   );
 }
+
+
+
+
 
 

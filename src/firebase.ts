@@ -73,4 +73,5 @@ export async function testConnection(): Promise<void> {
   }
 }
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'obomobwane@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAIL = 'pppmanyega@gmail.com';
+
